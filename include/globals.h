@@ -12,6 +12,7 @@
 #include "TOTP.h"
 #include <Arduino.h>
 #include <Base32-Decode.h>
+#include <unordered_set>
 #include <NTPClient.h>
 #include <Unit_RTC.h>
 #include <pvault.h>

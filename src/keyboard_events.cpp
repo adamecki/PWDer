@@ -59,6 +59,11 @@ extern int mode7_matchindex[100];
 extern int auto_lock;
 extern unsigned long last_action;
 
+std::vector<char> old_status = {};
+std::vector<char> status_diff = {};
+int old_wordsize = 0;
+int new_wordsize = 0;
+
 void press_with_preferred_keyboard(special_key k) {
   if(ble_keyboard_ready()) {
     ble_send_key(k);
@@ -99,11 +104,13 @@ void check_keyboard_events() {
       draw_ui();
     }
 
+    // for complex typing modes
+    Keyboard_Class::KeysState status = M5Cardputer.Keyboard.keysState();
+    new_wordsize = status.word.size();
+
+
     if (M5Cardputer.Keyboard.isPressed()) {
       if (device_mode != 1) { sfx::beep(); }
-
-      // for complex typing modes
-      Keyboard_Class::KeysState status = M5Cardputer.Keyboard.keysState();
 
       // mode-specific actions
       switch (device_mode) {
@@ -118,15 +125,12 @@ void check_keyboard_events() {
           pvault::update_config(VAULT_PATH, configuration);
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('q')) { // search (query)
-          previous_mode = device_mode;
           device_mode = 7;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('h')) { // help
-          previous_mode = device_mode;
           device_mode = 2;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('c')) { // about
-          previous_mode = device_mode;
           device_mode = 5;
           draw_ui();
         } else if(M5Cardputer.Keyboard.isKeyPressed('b')) { // enable bluetooth keyboard
@@ -136,7 +140,6 @@ void check_keyboard_events() {
         //   draw_ui();
         //   net_password_import();
         } else if (M5Cardputer.Keyboard.isKeyPressed('o')) { // options
-          previous_mode = device_mode;
           device_mode = 3;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('n')) {
@@ -229,10 +232,26 @@ void check_keyboard_events() {
           push_icon(error, 4, 4, 1);
           canvas.pushSprite(0, 0);
         } else {
-          for (auto i : status.word) {
-            mode1_passwordinput += i;
+          if(new_wordsize > old_wordsize) {
+            // diff
+            std::unordered_set<char> exclude(old_status.begin(), old_status.end());
+            status_diff.empty();
+            status_diff.reserve(status.word.size());
+            for(char item : status.word) {
+              if(exclude.count(item) == 0) {
+                status_diff.push_back(item);
+              }
+            }
+
+            char input = status_diff[status_diff.size() - 1];
+            mode1_passwordinput += input;
             draw_ui();
           }
+
+          // for (auto i : status.word) {
+          //   mode1_passwordinput += i;
+          //   draw_ui();
+          // }
 
           if (status.del) {
             mode1_passwordinput.remove(mode1_passwordinput.length() - 1);
@@ -262,7 +281,6 @@ void check_keyboard_events() {
                 delay(250);
 
                 mode3_tempdpwd = "";
-                previous_mode = 0;
                 device_mode = 0;
                 draw_ui();
                 push_icon(ok, 4, 4, 1);
@@ -280,7 +298,6 @@ void check_keyboard_events() {
                 // if(SD.exists(IMPORT_FILE_PATH)) {
                 //   device_mode = 6;
                 // } else {
-                // !!!
 
                 device_mode = previous_mode;
                 if(String(entries.credentials[mode0_selection].totp_secret) != "") { totp_available = true; }
@@ -319,7 +336,6 @@ void check_keyboard_events() {
         if (M5Cardputer.Keyboard.isKeyPressed('`')) {
           if((mode2_page != 1) || (mode2_page == 1 && M5Cardputer.Keyboard.isKeyPressed(KEY_FN))) {
             // challenge user to learn FN + ESC/arrows combinations
-            previous_mode = 0;
             device_mode = 0;
             draw_ui();
           }
@@ -359,7 +375,7 @@ void check_keyboard_events() {
           // mode3_tempaddr = String(entries.credentials[0].password);
           // mode3_tempport = String(entries.credentials[0].totp_secret);
 
-          device_mode = previous_mode;
+          device_mode = 0;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed(KEY_FN) && M5Cardputer.Keyboard.isKeyPressed(',') &&
                    mode3_page > 0) {
@@ -392,22 +408,50 @@ void check_keyboard_events() {
             draw_ui();
           }
         } else {
-          for (auto i : status.word) {
+          if(new_wordsize > old_wordsize) {
+            // diff
+            std::unordered_set<char> exclude(old_status.begin(), old_status.end());
+            status_diff.empty();
+            status_diff.reserve(status.word.size());
+            for(char item : status.word) {
+              if(exclude.count(item) == 0) {
+                status_diff.push_back(item);
+              }
+            }
+
+            char input = status_diff[status_diff.size() - 1];
             switch (mode3_page) {
-            case 4:
-              mode3_tempdpwd += i;
-              break;
-            case 6:
-              mode3_tempssid += i;
-              break;
-            case 7:
-              mode3_tempwpwd += i;
-              break;
-            default:
-              break;
+              case 4:
+                mode3_tempdpwd += input;
+                break;
+              case 6:
+                mode3_tempssid += input;
+                break;
+              case 7:
+                mode3_tempwpwd += input;
+                break;
+              default:
+                break;
             }
             draw_ui();
           }
+
+          // for (auto i : status.word) {
+          //   switch (mode3_page) {
+          //   case 4:
+          //     mode3_tempdpwd += i;
+          //     break;
+          //   case 6:
+          //     mode3_tempssid += i;
+          //     break;
+          //   case 7:
+          //     mode3_tempwpwd += i;
+          //     break;
+          //   default:
+          //     break;
+          //   }
+          //   draw_ui();
+          // }
 
           if (status.del) {
             switch (mode3_page) {
@@ -535,7 +579,7 @@ void check_keyboard_events() {
           pvault::update_config(VAULT_PATH, configuration);
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('`')) {
-          device_mode = previous_mode;
+          device_mode = 0;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed(KEY_ENTER)) {
           for (int i = 0; i < mode5_interactive_hyperlinks[mode5_page].length(); i++) {
@@ -591,7 +635,6 @@ void check_keyboard_events() {
           } else if(M5Cardputer.Keyboard.isKeyPressed('n')) { // retry network connection
             retry_connection();
           } else if (M5Cardputer.Keyboard.isKeyPressed('h')) { // help
-            previous_mode = device_mode;
             device_mode = 2;
             draw_ui();
           } else if (M5Cardputer.Keyboard.isKeyPressed('t')) { // press TAB on a computer
@@ -652,7 +695,7 @@ void check_keyboard_events() {
           }
         } else {
           if (M5Cardputer.Keyboard.isKeyPressed(KEY_FN) && M5Cardputer.Keyboard.isKeyPressed('`')) {
-            device_mode = previous_mode;
+            device_mode = 0;
             if (String(entries.credentials[mode0_selection].totp_secret) != "") {
               totp_available = true;
             } else {
@@ -660,10 +703,26 @@ void check_keyboard_events() {
             }
             draw_ui();
           } else {
-            for (auto i : status.word) {
-              mode7_query += i;
+            if(new_wordsize > old_wordsize) {
+              // diff
+              std::unordered_set<char> exclude(old_status.begin(), old_status.end());
+              status_diff.empty();
+              status_diff.reserve(status.word.size());
+              for(char item : status.word) {
+                if(exclude.count(item) == 0) {
+                  status_diff.push_back(item);
+                }
+              }
+
+              char input = status_diff[status_diff.size() - 1];
+              mode7_query += input;
               draw_ui();
             }
+            
+            // for (auto i : status.word) {
+            //   mode7_query += i;
+            //   draw_ui();
+            // }
 
             if (status.del) {
               mode7_query.remove(mode7_query.length() - 1);
@@ -702,5 +761,8 @@ void check_keyboard_events() {
         break;
       }
     }
+
+    old_wordsize = new_wordsize;
+    old_status = status.word;
   }
 }

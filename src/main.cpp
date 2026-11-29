@@ -223,6 +223,7 @@ void loop() {
       M5Cardputer.Display.setBrightness(0x00);
     } else if((millis() - last_action >= SCREEN_LCK_MS) && auto_lock == 2) {
       auto_lock = 3;
+      previous_mode = device_mode;
       device_mode = 1;
       draw_ui();
     }
