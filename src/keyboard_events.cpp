@@ -22,6 +22,7 @@ extern pvault::device_settings configuration;
 extern uint8_t aes_key[pvault::key_size];
 pvault::credential init_cred{};
 
+extern int previous_mode;
 extern int device_mode;
 extern bool network_available;
 extern bool rtc_available;
@@ -117,12 +118,15 @@ void check_keyboard_events() {
           pvault::update_config(VAULT_PATH, configuration);
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('q')) { // search (query)
+          previous_mode = device_mode;
           device_mode = 7;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('h')) { // help
+          previous_mode = device_mode;
           device_mode = 2;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('c')) { // about
+          previous_mode = device_mode;
           device_mode = 5;
           draw_ui();
         } else if(M5Cardputer.Keyboard.isKeyPressed('b')) { // enable bluetooth keyboard
@@ -132,11 +136,13 @@ void check_keyboard_events() {
         //   draw_ui();
         //   net_password_import();
         } else if (M5Cardputer.Keyboard.isKeyPressed('o')) { // options
+          previous_mode = device_mode;
           device_mode = 3;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('n')) {
           retry_connection();
         } else if (M5Cardputer.Keyboard.isKeyPressed('l')) { // lock
+          previous_mode = device_mode;
           device_mode = 1;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed(KEY_ENTER)) { // enter data using default mode
@@ -256,6 +262,7 @@ void check_keyboard_events() {
                 delay(250);
 
                 mode3_tempdpwd = "";
+                previous_mode = 0;
                 device_mode = 0;
                 draw_ui();
                 push_icon(ok, 4, 4, 1);
@@ -273,7 +280,9 @@ void check_keyboard_events() {
                 // if(SD.exists(IMPORT_FILE_PATH)) {
                 //   device_mode = 6;
                 // } else {
-                device_mode = 0;
+                // !!!
+
+                device_mode = previous_mode;
                 if(String(entries.credentials[mode0_selection].totp_secret) != "") { totp_available = true; }
                 // }
 
@@ -310,6 +319,7 @@ void check_keyboard_events() {
         if (M5Cardputer.Keyboard.isKeyPressed('`')) {
           if((mode2_page != 1) || (mode2_page == 1 && M5Cardputer.Keyboard.isKeyPressed(KEY_FN))) {
             // challenge user to learn FN + ESC/arrows combinations
+            previous_mode = 0;
             device_mode = 0;
             draw_ui();
           }
@@ -333,6 +343,7 @@ void check_keyboard_events() {
           pvault::update_config(VAULT_PATH, configuration);
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('l')) {
+          previous_mode = device_mode;
           device_mode = 1;
           draw_ui();
         }
@@ -348,7 +359,7 @@ void check_keyboard_events() {
           // mode3_tempaddr = String(entries.credentials[0].password);
           // mode3_tempport = String(entries.credentials[0].totp_secret);
 
-          device_mode = 0;
+          device_mode = previous_mode;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed(KEY_FN) && M5Cardputer.Keyboard.isKeyPressed(',') &&
                    mode3_page > 0) {
@@ -524,7 +535,7 @@ void check_keyboard_events() {
           pvault::update_config(VAULT_PATH, configuration);
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed('`')) {
-          device_mode = 0;
+          device_mode = previous_mode;
           draw_ui();
         } else if (M5Cardputer.Keyboard.isKeyPressed(KEY_ENTER)) {
           for (int i = 0; i < mode5_interactive_hyperlinks[mode5_page].length(); i++) {
@@ -563,6 +574,7 @@ void check_keyboard_events() {
             mode7_show_results = false;
             draw_ui();
           } else if (M5Cardputer.Keyboard.isKeyPressed('l')) {
+            previous_mode = device_mode;
             device_mode = 1;
             draw_ui();
           } else if (M5Cardputer.Keyboard.isKeyPressed('m')) {
@@ -579,6 +591,7 @@ void check_keyboard_events() {
           } else if(M5Cardputer.Keyboard.isKeyPressed('n')) { // retry network connection
             retry_connection();
           } else if (M5Cardputer.Keyboard.isKeyPressed('h')) { // help
+            previous_mode = device_mode;
             device_mode = 2;
             draw_ui();
           } else if (M5Cardputer.Keyboard.isKeyPressed('t')) { // press TAB on a computer
@@ -639,7 +652,7 @@ void check_keyboard_events() {
           }
         } else {
           if (M5Cardputer.Keyboard.isKeyPressed(KEY_FN) && M5Cardputer.Keyboard.isKeyPressed('`')) {
-            device_mode = 0;
+            device_mode = previous_mode;
             if (String(entries.credentials[mode0_selection].totp_secret) != "") {
               totp_available = true;
             } else {

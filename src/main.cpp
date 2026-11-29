@@ -39,6 +39,7 @@ uint8_t* motd_number = new uint8_t[1];
 int8_t last_battery_percentage;
 unsigned long last_ui_refresh;
 
+int previous_mode = 0; // is used after leaving menus / unlocking to remember what was open
 int device_mode = 1;
 // "Device mode" determines what does draw_ui() function draw and how does the device react to key presses in loop()
 // 0 - main page

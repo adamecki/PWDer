@@ -1,5 +1,5 @@
-#define PWDER_VERSION "v0.6 \"Repainted\""
-#define CREDITS_PWDER "PWDer 0.6 \"Repainted\" >"
+#define PWDER_VERSION "v0.6.2 \"Repainted\""
+#define CREDITS_PWDER "PWDer 0.6.2 \"Repainted\" >"
 
 // English
 #ifdef lang_en
@@ -119,7 +119,7 @@ const String handbook[22] PROGMEM = {
 #define SYNC_ERR_DESCRIPTION_SERVER "Problem z serwerem"
 #define SYNC_ERR_DESCRIPTION_FILE "Problem z plikiem"
 
-#define CREDITS_WEBSITE "< Zobacz moja strone! >"
+#define CREDITS_WEBSITE "< Zobacz moja strone!"
 #define CREDITS_PWDER_GITHUB "adamecki/PWDer na GitHub"
 #define CREDITS_WEBSITE_LINK "floriano.uk"
 
